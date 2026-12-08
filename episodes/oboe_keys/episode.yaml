@@ -1,0 +1,35 @@
+# Demo: Tutti's oboe playing Mozart, with its keys, its holes and the wave inside it.
+# No narration: one data scene (visuals/oboe_keys.py) over the passage's own sound.
+#
+# What is on screen and where it comes from (probes/oboe_passage.py):
+# - The passage is Tutti's scripts/woodwind/oboe_mozart_k314.py, bars 39-47, seed 2 ("take 2"):
+#   the probe plays it the same way, and its sound equals that script's WAV sample for sample
+#   (checked 2026-12-08: the difference is 149 dB down).
+# - Buttons, pads, fingertips, breath, tongue, the reed's opening, the pitch: the simulation's
+#   own state and output.
+# - The colour in the bore: the first three harmonics of the simulated mouthpiece pressure,
+#   carried along the engine's tube by a linear solve of its grid at the measured pitch (the
+#   engine doesn't output the field along the bore). Slowed to 1.5 cycles a second.
+# - The tube: Tutti's designed oboe (config/woodwind/oboe.json); lengths to scale, widths 2x,
+#   every hole drawn on top. The wall's thickness is the drawing's (the finger holes' chimney
+#   lengths); the buttons stand for the simulation's 16 controls, not an oboe's levers.
+title: The oboe's keys
+seed: 0
+size: [1920, 1080]
+fps: 30
+
+assets:
+  take:
+    probe: oboe_passage
+    args: {passage: "39-47", seed: 2}
+
+scenes:
+  - id: passage
+    visual:
+      kind: oboe_keys
+      asset: take
+      title: "Mozart, Oboe Concerto in C, K. 314, bars 39-47"
+      subtitle: "Tutti's simulated oboe: its keys, its holes, and the wave inside it"
+      note: "A diagram of the simulation: lengths to scale, widths drawn 2x, every hole on top. No samples."
+    sound: {asset: take, channel: radiated_pa, from_s: 0.0, to_s: 17.48, gap_s: 0.7, fade_s: 0.01}
+    pad_s: [0.3, 1.5]

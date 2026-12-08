@@ -279,6 +279,7 @@ RENDERER_FILES = {
     "manim": ["visuals/manim_scene.py"],
     "reed_phase": ["visuals/reed_data.py"],
     "reed_scope": ["visuals/reed_data.py"],
+    "oboe_keys": ["visuals/oboe_keys.py", "character/draw.py"],
 }
 COMMON_FILES = ["video.py", "visuals/__init__.py", "visuals/theme.py"]
 

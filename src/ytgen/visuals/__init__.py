@@ -7,6 +7,7 @@ Kinds:
   blank, title, text      still cards (matplotlib)
   manim                   a Manim scene class: {scene: "module:Class", ...its own params}
   reed_phase, reed_scope  data scenes driven by a Tutti probe (matplotlib -> FramePipe)
+  oboe_keys               the oboe playing a passage: keys, holes, the wave in the bore (Cairo)
 """
 
 from __future__ import annotations
@@ -61,6 +62,7 @@ RENDERERS: dict[str, Callable[[dict, Ctx, Path], Path]] = {
     "manim": _lazy(".manim_scene", "render"),
     "reed_phase": _lazy(".reed_data", "render_phase"),
     "reed_scope": _lazy(".reed_data", "render_scope"),
+    "oboe_keys": _lazy(".oboe_keys", "render"),
 }
 
 

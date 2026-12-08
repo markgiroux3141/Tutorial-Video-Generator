@@ -27,6 +27,21 @@ one episode on how Tutti simulates the clarinet reed:
 On the loaded CPU, matplotlib frames ~0.3 s at 960x540, Manim ~5 frames/s: a preview of the
 ~2.5 min episode is ~20 min of mostly single-core work.
 
+**The oboe's keys (`episodes/oboe_keys`, 2026-12-08): a passage with the instrument's state.**
+No narration; one Cairo data scene (`visuals/oboe_keys.py`) over the passage's own sound.
+`probes/oboe_passage.py` plays K. 314 bars 39-47 exactly as Tutti's own script does (its sound
+equals Tutti's take-2 WAV, the difference 149 dB down) and keeps the state: the 16 controls and
+the 21 holes' heights (1 kHz), breath, tongue, the reed's opening, the pitch. The pressure along
+the bore is not the engine's output: the probe solves the engine's tube as a linear system at
+the measured pitch (checked against `oboe_design.input_impedance` to 1e-6) and carries the
+mouthpiece's first three harmonics along it; the scene shows it slowed to 1.5 cycles a second.
+On screen: buttons for the controls with their links to the holes, pads and fingertips at their
+simulated heights, the wave in the bore, the reed's slit end on, the notes with the sounding
+pitch, breath and reed lanes. A diagram where it says so: widths 2x, every hole on top, the
+wall's thickness drawn, buttons instead of levers. ~35 s to build at 1080p (20 s of video).
+Open, for the user's eye: the look; narration or the character over it; other passages
+(`args: {passage, seed}`), other instruments (the clarinet has the same controls and holes).
+
 What the probe can't show: the bore's pressure along its length (`air.simulate` returns only the
 mouthpiece, the reed and the radiated sound). That needs a state dump in Tutti's engine: a
 change in Tutti, the user's call (and `air.py` is cache-keyed: editing it re-fits).

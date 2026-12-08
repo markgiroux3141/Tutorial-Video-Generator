@@ -33,7 +33,8 @@ narrator `bm_george`; Kokoro stays the code's default until the voices are chose
   commit and diff. ytgen never imports tutti (the stacks are pinned differently).
 - `src/ytgen/visuals/`: one renderer per visual `kind`, each makes a clip of an exact frame count:
   cards (matplotlib stills), `manim` (`manim_scene.BeatScene`: `self.at("beat")` waits for the
-  narrator's word), data scenes (`reed_data.py`: matplotlib frames into `video.FramePipe`).
+  narrator's word), data scenes (`reed_data.py`: matplotlib frames into `video.FramePipe`;
+  `oboe_keys.py`: Cairo frames, the oboe playing a passage from `probes/oboe_passage.py`).
 - `src/ytgen/scenes/`: Manim scene classes by topic (`reed.py`, `opening.py`).
 - `src/ytgen/character/`: the note, the channel's character ([docs/CHARACTER.md](docs/CHARACTER.md)):
   a parametric rig drawn with Cairo and laid over each scene's finished clip

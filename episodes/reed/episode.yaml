@@ -1,0 +1,143 @@
+# Demo: how Tutti simulates a clarinet reed. One episode, four kinds of visual:
+# still cards, Manim diagrams and equations, data scenes driven by Tutti's own simulation
+# (probes/clarinet_note.py), and a sound insert from the same run.
+#
+# Facts and their sources (Tutti's code, tutti/woodwind/clarinet.py and air.py):
+# - h0 0.6 mm, p_M 6 kPa, w 13.3 mm (0.95 x 14 mm): Dalmont, Gilbert & Ollivier, JASA 114 (2003)
+# - the roll onto the lay: fitted to Dalmont et al. 2003, Fig. 8
+# - f_r 1600 Hz, g 9550 1/s (q_r 0.95): design, chosen on Tutti's phrase bench, inside the lipped
+#   range of Gazengel et al. (cited by Karkar, Vergez & Cochelin 2012)
+# - 24 tone holes: the Yamaha Y250 as measured by Moers & Kergomard, arXiv:1101.4742 (2011)
+# - bore grid: dx = c dt / 0.9 = 3.97 mm at 96 kHz (air.py)
+# - breath 3.8 kPa, slit 0.05-0.60 mm, never shut: the probe's own run (written G3, vel 0.5)
+title: How a reed is simulated
+voice: bm_george
+seed: 0
+size: [1920, 1080]
+fps: 30
+
+assets:
+  note:
+    probe: clarinet_note
+    args: {written: G3, vel: 0.5, seconds: 1.5}
+
+scenes:
+  - id: intro
+    chapter: Intro
+    narration: |
+      This is how Tutti simulates a clarinet reed. No recordings and no samples: every sound you
+      will hear is computed from the physics of the air and the reed.
+    visual: {kind: title, title: "How a reed is simulated", subtitle: "Tutti's clarinet, from the physics up"}
+    pad_s: [0.6, 0.8]
+
+  - id: valve
+    chapter: The valve
+    narration: |
+      Inside the mouthpiece, the reed is a thin blade of cane, clamped at one end by the
+      ligature. Its tip hovers below the curved lay, leaving a slit just six tenths of a
+      millimetre high. When the player blows, the pressure in the mouth pushes the reed toward
+      the lay, and air rushes through the slit into the instrument. The harder the push, the
+      narrower the slit. So the reed is a valve, and the player's breath is what closes it.
+    visual: {kind: manim, scene: "ytgen.scenes.reed:ReedValve"}
+    beats:
+      ligature: "clamped at one end"
+      lay: "curved lay"
+      slit: "six tenths"
+      blows: "player blows"
+      push: "pushes the reed"
+      rush: "air rushes"
+      narrower: "narrower the slit"
+      valve: "is a valve"
+
+  - id: equations
+    chapter: The equations
+    narration: |
+      In the simulation, the reed is a mass on a spring. The pressure difference across it,
+      mouth minus mouthpiece, pushes it, and the player's lip damps it heavily. The air through
+      the slit follows Bernoulli's law: the flow grows with the slit's height, and with the
+      square root of the pressure drop. The reed's numbers come from measurements of real
+      clarinets: a resting slit of zero point six millimetres, and a closing pressure of six
+      kilopascals, from Dalmont and colleagues.
+    visual: {kind: manim, scene: "ytgen.scenes.reed:ReedEquations"}
+    beats:
+      spring: "mass on a spring"
+      difference: "pressure difference"
+      lip: "lip damps"
+      bernoulli: "Bernoulli's law"
+      height: "slit's height"
+      sqrt: "square root"
+      numbers: "measurements of real"
+      dalmont: "from Dalmont"
+
+  - id: curve
+    chapter: The characteristic
+    narration: |
+      Put the two together and you get the reed's characteristic: the flow it lets through for
+      each pressure drop. At first, more pressure means more flow. Then the slit closes faster
+      than the pressure grows, and the flow falls. That falling slope is where the reed feeds
+      energy into the air column. Near the lay, the reed rolls onto it and stiffens, as Dalmont
+      measured. Now we play a note. The dot is the real simulation, slowed down four hundred
+      times. Each loop is one period of the note. On the fast jumps the reed lags behind the
+      pressure, so the loop opens up around the curve.
+    visual: {kind: reed_phase, asset: note, slow: 400, from_s: 0.8}
+    beats:
+      curve: "characteristic"
+      rise: "more pressure means"
+      falls: "the flow falls"
+      energy: "feeds energy"
+      roll: "rolls onto it"
+      play: "play a note"
+      loop: "Each loop"
+      lag: "lags behind"
+
+  - id: scope
+    chapter: The note
+    narration: |
+      Here is the same note against time, still four hundred times slower. At the bottom, the
+      slit nearly closes once every period, but in this note it never quite shuts. Above it,
+      the pressure in the mouthpiece swings around the player's steady breath, about three
+      point eight kilopascals. The tube sends each wave back to the reed half a period later,
+      and the reed answers, again and again. At full speed, this is what it sounds like.
+    visual: {kind: reed_scope, asset: note, slow: 400, from_s: 0.8}
+    sound: {asset: note, channel: radiated_pa, from_s: 0.0, to_s: 1.51, gap_s: 0.5, fade_s: 0.03}
+    pad_s: [0.3, 1.0]
+    beats:
+      bottom: "At the bottom"
+      shut: "never quite shuts"
+      above: "Above it"
+      breath: "steady breath"
+      wave: "sends each wave"
+      full: "At full speed"
+
+  - id: bore
+    chapter: The tube
+    narration: |
+      The tube is simulated too, as a chain of slices about four millimetres long, stepped
+      ninety six thousand times a second. Pressure lives at the joints, the air flow between
+      them, and every tone hole hangs off the side. A pulse from the reed runs down the bore,
+      reflects where the bore opens, upside down, and comes back to push the reed. This picture
+      is a sketch: the real clarinet has twenty four holes and a bell.
+    visual: {kind: manim, scene: "ytgen.scenes.reed:BoreSketch"}
+    beats:
+      slices: "chain of slices"
+      nodes: "Pressure lives"
+      flow: "air flow between"
+      hole: "every tone hole"
+      pulse: "A pulse"
+      reflect: "reflects where"
+      back: "comes back"
+      sketch: "is a sketch"
+
+  - id: outro
+    narration: |
+      Next time: the tube, its holes, and the player's fingers.
+    visual:
+      kind: text
+      heading: "Sources"
+      lines:
+        - "Reed opening, closing pressure and roll: Dalmont, Gilbert & Ollivier, JASA 114 (2003)"
+        - "Clarinet bore and holes: Moers & Kergomard, arXiv:1101.4742 (2011), Yamaha Y250"
+        - "Lip damping range: Gazengel et al., via Karkar, Vergez & Cochelin (2012)"
+        - "Reed resonance and damping: design, tuned on Tutti's phrase bench"
+        - "Sound: Tutti's single-reed engine, 96 kHz, no samples"
+    pad_s: [0.5, 2.5]

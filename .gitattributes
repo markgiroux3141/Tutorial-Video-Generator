@@ -1,0 +1,13 @@
+# LF everywhere: build caches are keyed on content hashes.
+* text=auto eol=lf
+*.wav binary
+*.mp3 binary
+*.mp4 binary
+*.flac binary
+*.png binary
+*.jpg binary
+*.npz binary
+*.npy binary
+*.pt binary
+*.pth binary
+*.onnx binary

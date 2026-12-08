@@ -1,0 +1,52 @@
+[project]
+name = "ytgen"
+version = "0.1.0"
+description = "Episodes as code: narrated, animated tutorials about Tutti's physically modelled instruments"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # Narration: Kokoro-82M (Apache-2.0), local, with per-word timestamps.
+    "kokoro>=0.9.4",
+    "misaki[en]>=0.9.4",
+    # misaki downloads this at runtime with pip, which a uv venv lacks: pin it here instead.
+    "en-core-web-sm",
+    "torch>=2.7",
+    "numpy>=2.0",
+    "soundfile>=0.12",
+    "pyloudnorm>=0.1.1",
+    "pyyaml>=6.0",
+    "matplotlib>=3.8",
+    "manim>=0.22.1",
+    "scipy>=1.18.1",
+]
+
+[project.scripts]
+ytgen = "ytgen.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.10"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128" }]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]  # the formatter sets lengths; "# fmt: skip" blocks may run over
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["tts: runs the Kokoro model (downloads ~330 MB once, a few CPU seconds)"]

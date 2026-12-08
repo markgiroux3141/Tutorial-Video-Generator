@@ -3,6 +3,8 @@
 ytgen say "Text to speak" [-v bm_george] [-o out.wav]   one line of narration (+ word timings)
 ytgen voices                                            the English voices wired up
 ytgen build episodes/hello [--upto narrate|visuals]     build an episode
+ytgen note sheets | reel [--preview]                    the character's design sheets, test reel
+ytgen audition episodes/note_demo [--dry] [--only a,b]  a dialogue in several voices (Qwen: GPU)
 """
 
 from __future__ import annotations
@@ -59,6 +61,29 @@ def _build(args) -> None:
     build(load(args.episode), upto=args.upto, preview=args.preview, only=only)
 
 
+def _note(args) -> None:
+    from .cache import BUILD_ROOT
+
+    out = BUILD_ROOT / "note"
+    if args.what == "sheets":
+        from .character.sheet import all_sheets
+
+        for path in all_sheets(out):
+            print(path)
+    else:
+        from .character.reel import reel
+
+        size = (960, 540) if args.preview else (1920, 1080)
+        print(reel(out / ("reel_preview.mp4" if args.preview else "reel.mp4"), size=size))
+
+
+def _audition(args) -> None:
+    from .audition import run
+
+    only = set(args.only.split(",")) if args.only else None
+    run(args.spec, only=only, dry=args.dry)
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="ytgen")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -83,6 +108,17 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--preview", action="store_true", help="half size, in build/<slug>_preview/")
     b.add_argument("--scenes", help="re-render only these scenes' clips (comma-separated ids)")
     b.set_defaults(func=_build)
+
+    n = sub.add_parser("note", help="the character: design sheets, a motion test reel")
+    n.add_argument("what", choices=["sheets", "reel"])
+    n.add_argument("--preview", action="store_true", help="the reel at half size")
+    n.set_defaults(func=_note)
+
+    a = sub.add_parser("audition", help="one dialogue in several voices, side by side")
+    a.add_argument("spec", help="an audition.yaml, or the episode folder that holds one")
+    a.add_argument("--only", help="just these takes (comma-separated)")
+    a.add_argument("--dry", action="store_true", help="list what would run; load no model")
+    a.set_defaults(func=_audition)
 
     args = p.parse_args(argv)
     args.func(args)

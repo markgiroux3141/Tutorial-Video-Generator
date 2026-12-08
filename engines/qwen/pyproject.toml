@@ -1,0 +1,31 @@
+# Qwen3-TTS in an environment of its own. The `qwen-tts` package pins transformers 4.57.3 and
+# accelerate 1.12.0, which the generator's stack (Kokoro, transformers 5) cannot share, so ytgen
+# runs `worker.py` here as a subprocess (src/ytgen/tts/qwen.py), the way it runs Tutti's probes.
+#
+#   uv sync --project engines/qwen          # creates engines/qwen/.venv
+#
+# web: https://github.com/QwenLM/Qwen3-TTS (Apache-2.0, code and weights; checked 2026-12-08)
+[project]
+name = "ytgen-qwen"
+version = "0.1.0"
+description = "Qwen3-TTS worker for ytgen"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "qwen-tts==0.1.1",
+    "torch>=2.7",
+    "torchaudio>=2.7",
+    "soundfile>=0.12",
+    "numpy>=2.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128" }]
+torchaudio = [{ index = "pytorch-cu128" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

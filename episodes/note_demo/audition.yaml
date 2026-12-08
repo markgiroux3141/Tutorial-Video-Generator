@@ -1,0 +1,91 @@
+# Voice audition for the note's demo: the same dialogue, spoken several ways (src/ytgen/audition.py).
+#
+#   ytgen audition episodes/note_demo --dry        what would run
+#   ytgen audition episodes/note_demo              every take (the Qwen takes use the GPU)
+#
+# Why: Kokoro has no control over delivery. Its questions fall in pitch and its sentences run on
+# (measured 2026-12-08). Qwen3-TTS takes a plain-language instruction with each line.
+# web: https://github.com/QwenLM/Qwen3-TTS (the speakers' table, the instruct examples)
+episode: episode.yaml
+scene: puzzle
+seed: 0
+language: English
+
+# How each line should be said, in the order of the scene's script. Given to Qwen as its
+# `instruct`; Kokoro can't take them.
+directions:
+  - >-
+    A warm, unhurried teacher setting up a puzzle. A clear pause after each sentence. The last
+    sentence is a real question, asked with curiosity, the pitch rising at the end.
+  - >-
+    A bright, eager learner making a guess. Both short questions rise in pitch at the end; the
+    second is a little less sure.
+  - >-
+    Kind and encouraging on "It does", a short pause, then thoughtful. Slow down on the number.
+    End with a hint of mystery.
+  - >-
+    A slow, dawning guess, hesitant, the pitch rising clearly at the end.
+  # The first try, "Delighted: confirm the guess warmly, pause, then playful, ...", made the
+  # narrator laugh for five seconds (the user, 2026-12-08: funny, far too much). Strong mood
+  # words are acted out in full: ask for less than you want.
+  - >-
+    Pleased and warm, quietly confirming the guess. A short pause, then inviting, with a gentle
+    smile in the voice. Understated and calm.
+
+# The silence before lines 2 to 5, seconds: unequal, as a thinking answer and a quick one are.
+# provisional: model knowledge (gaps between turns in conversation cluster near 0.2 s: Stivers
+# et al. 2009, Levinson & Torreira 2015; longer here, a lesson being slower than chat and a
+# guess needing time to dawn). To be set by ear.
+gaps_s: [0.55, 0.30, 0.70, 0.25]
+
+# The voices for the described takes (VoiceDesign): who is speaking. The line's direction is
+# added to it.
+voices:
+  narrator: >-
+    A British man in his fifties with a warm, calm baritone: a patient science teacher who
+    enjoys the subject. Clear, unhurried, never theatrical.
+  note: >-
+    A young, bright, light voice, curious and quick to delight, like a friendly cartoon
+    sidekick who is learning along. Natural, not babyish, not squeaky.
+
+# The cloned takes: each voice is described once, saying this, and that clip is cloned for
+# every line (the clone model takes no direction; the voice stays the same from line to line).
+references:
+  narrator: >-
+    Every note you hear starts somewhere. Shall we find out where this one comes from?
+  note: >-
+    Oh! I think I see it now. Wait, is that really how it works?
+
+takes:
+  kokoro_today:
+    engine: kokoro
+    about: The episode as it is built today. Kokoro, its own silences, one gap for every turn.
+  kokoro_paced:
+    engine: kokoro
+    paced: true
+    about: The same Kokoro clips with the scripted pauses. What pacing alone fixes.
+  preset:
+    engine: qwen
+    kind: custom
+    speakers: {narrator: Ryan, note: Aiden}
+    directed: false
+    about: Qwen's preset English speakers (Ryan, Aiden), no direction. The model's own reading.
+  preset_directed:
+    engine: qwen
+    kind: custom
+    speakers: {narrator: Ryan, note: Aiden}
+    about: The same speakers, each line with its direction.
+  preset_directed_again:
+    engine: qwen
+    kind: custom
+    speakers: {narrator: Ryan, note: Aiden}
+    seed: 1
+    about: The same again with another seed. How much a re-roll changes the delivery.
+  designed:
+    engine: qwen
+    kind: design
+    about: Voices from the descriptions, each line with its direction. The voice may drift between lines.
+  designed_cloned:
+    engine: qwen
+    kind: clone
+    about: The described voices cloned from one reference clip each. Steady voices, no direction.

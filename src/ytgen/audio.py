@@ -50,6 +50,28 @@ def peak_db(audio: np.ndarray, oversample: int = 4) -> float:
     return float(20 * np.log10(peak + 1e-12))
 
 
+def bounds(x: np.ndarray, sr: int, floor_db: float = -45.0, keep_s: float = 0.03) -> tuple[int, int]:  # fmt: skip
+    """Where a clip's sound is: [first, past last] sample over `floor_db` of its peak, widened
+    by `keep_s`. (0, len) for silence."""
+    env = np.abs(x)
+    if not env.any():
+        return 0, len(x)
+    loud = np.flatnonzero(env > env.max() * 10 ** (floor_db / 20))
+    k = round(keep_s * sr)
+    return max(0, int(loud[0]) - k), min(len(x), int(loud[-1]) + 1 + k)
+
+
+def cut(x: np.ndarray, sr: int, a: int, b: int, fade_s: float = 0.005) -> np.ndarray:
+    """x[a:b] with a raised-cosine fade at each end."""
+    y = np.array(x[a:b], np.float32)
+    n = min(len(y) // 2, round(fade_s * sr))
+    if n > 0:
+        ramp = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, n))
+        y[:n] *= ramp
+        y[-n:] *= ramp[::-1]
+    return y
+
+
 def silence(seconds: float, sr: int) -> np.ndarray:
     return np.zeros(max(0, round(seconds * sr)), dtype=np.float32)
 

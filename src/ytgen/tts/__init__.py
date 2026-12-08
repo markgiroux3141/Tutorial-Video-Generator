@@ -8,6 +8,10 @@ def get_tts(name: str = "kokoro", **kwargs) -> TTS:
         from .kokoro_tts import KokoroTTS
 
         return KokoroTTS(**kwargs)
+    if name == "qwen":
+        from .qwen import QwenTTS
+
+        return QwenTTS(**kwargs)
     raise ValueError(f"unknown TTS backend {name!r}")
 
 

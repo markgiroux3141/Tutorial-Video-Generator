@@ -1,0 +1,105 @@
+# A voice sampler: what Qwen3-TTS does with intonation, next to Kokoro (src/ytgen/sampler.py).
+#
+#   ytgen audition episodes/note_demo/intonation.yaml [--dry] [--only endings,questions]
+#
+# `voice`: "kokoro <voice id>", one of Qwen's preset speakers (Ryan, Aiden: its two English
+# ones), or a description of a voice (Qwen's VoiceDesign). `say`: the direction given with the
+# line. web: https://github.com/QwenLM/Qwen3-TTS
+title: "Voice sampler: intonation"
+about: >-
+  Single lines that test what the dialogue needs: a question that sounds like one, emphasis,
+  mood, hesitation, and voices made from a description.
+seed: 0
+language: English
+
+groups:
+  - id: endings
+    title: Same words, three endings
+    about: >-
+      The punctuation alone, then with a direction. A statement should fall, the question
+      rise, the exclamation jump.
+    pitch: true
+    samples:
+      - {voice: kokoro bf_emma, text: "The tube."}
+      - {voice: kokoro bf_emma, text: "The tube?"}
+      - {voice: kokoro bf_emma, text: "The tube!"}
+      - {voice: Aiden, text: "The tube."}
+      - {voice: Aiden, text: "The tube?"}
+      - {voice: Aiden, text: "The tube!"}
+      - {voice: Aiden, text: "The tube.", say: "A plain statement of fact, calm, the pitch falling."}
+      - {voice: Aiden, text: "The tube?", say: "A hesitant guess, the pitch rising clearly at the end."}
+      - {voice: Aiden, text: "The tube!", say: "A delighted shout of discovery."}
+
+  - id: questions
+    title: Kinds of question
+    about: >-
+      In English a yes/no question, a tag ("right?"), an echo and a statement asked as a
+      question rise; a "where" question usually falls, so a fall there is not a fault.
+    samples:
+      - {voice: kokoro bm_george, text: "Does the reed vibrate?"}
+      - {voice: Ryan, text: "Does the reed vibrate?"}
+      - {voice: Ryan, text: "Does the reed vibrate?", say: "A curious yes-or-no question, the pitch rising at the end."}
+      - {voice: kokoro bf_emma, text: "It vibrates, right?"}
+      - {voice: Aiden, text: "It vibrates, right?"}
+      - {voice: Aiden, text: "It vibrates, right?", say: "Fairly sure, checking: the last word rises."}
+      - {voice: kokoro bf_emma, text: "Sixteen hundred hertz?"}
+      - {voice: Aiden, text: "Sixteen hundred hertz?"}
+      - {voice: Aiden, text: "Sixteen hundred hertz?", say: "Disbelief, repeating what was just said, the pitch climbing high."}
+      - {voice: kokoro bm_george, text: "So where does the wobble come from?"}
+      - {voice: Ryan, text: "So where does the wobble come from?"}
+      - {voice: Ryan, text: "So where does the wobble come from?", say: "A teacher posing a puzzle, slow, leaving the question hanging in the air."}
+
+  - id: emphasis
+    title: Emphasis
+    about: The same sentence leaning on different words.
+    samples:
+      - {voice: kokoro bm_george, text: "The tube sets the beat, not the reed."}
+      - {voice: Ryan, text: "The tube sets the beat, not the reed."}
+      - {voice: Ryan, text: "The tube sets the beat, not the reed.", say: "Stress the word tube strongly, and contrast it with reed."}
+      - {voice: Ryan, text: "The tube sets the beat, not the reed.", say: "Stress the word beat. Slow and deliberate."}
+
+  - id: mood
+    title: One sentence, several moods
+    about: The narrator's fact, said in ways a script could ask for.
+    samples:
+      - {voice: kokoro bm_george, text: "The reed's own resonance sits far higher, around sixteen hundred hertz."}
+      - {voice: Ryan, text: "The reed's own resonance sits far higher, around sixteen hundred hertz."}
+      - {voice: Ryan, text: "The reed's own resonance sits far higher, around sixteen hundred hertz.", say: "Calm and warm, a patient teacher, unhurried."}
+      - {voice: Ryan, text: "The reed's own resonance sits far higher, around sixteen hundred hertz.", say: "Amazed, as if just discovering it."}
+      - {voice: Ryan, text: "The reed's own resonance sits far higher, around sixteen hundred hertz.", say: "Sceptical and dry, not convinced."}
+      - {voice: Ryan, text: "The reed's own resonance sits far higher, around sixteen hundred hertz.", say: "Whispering a secret, very quiet and close."}
+
+  - id: hesitation
+    title: Pauses and thinking aloud
+    about: Whether punctuation and a direction give real pauses.
+    samples:
+      - {voice: kokoro bf_emma, text: "Hmm... the reed? No, wait. The tube!"}
+      - {voice: Aiden, text: "Hmm... the reed? No, wait. The tube!"}
+      - {voice: Aiden, text: "Hmm... the reed? No, wait. The tube!", say: "Thinking aloud: a long hum, an unsure guess, a pause, then sudden delight."}
+      - {voice: kokoro bm_george, text: "Blow into a clarinet and you get a note. But your breath is steady."}
+      - {voice: Ryan, text: "Blow into a clarinet and you get a note. But your breath is steady.", say: "Unhurried. A long pause between the two sentences, then the second as a quiet puzzle."}
+
+  - id: voices
+    title: Voices from a description
+    about: >-
+      Candidates for the note and the narrator, each made from the words shown. A described
+      voice is new each time; the audition's cloned take shows how one is kept.
+    samples:
+      - voice: >-
+          A young woman's bright, light voice, curious and quick to delight, like a friendly
+          cartoon sidekick. Natural, not babyish.
+        text: "Oh! So the tube is the boss? I thought it was the reed."
+      - voice: >-
+          A boyish, slightly husky cartoon voice, eager and a bit cheeky, full of energy.
+        text: "Oh! So the tube is the boss? I thought it was the reed."
+      - voice: >-
+          A soft, gentle, androgynous voice, thoughtful and a little shy, with a smile in it.
+        text: "Oh! So the tube is the boss? I thought it was the reed."
+      - voice: >-
+          A British man in his fifties with a warm, calm baritone: a patient science teacher
+          who enjoys the subject. Clear, unhurried, never theatrical.
+        text: "Blow into a clarinet and you get a note. But where does the wobble come from?"
+      - voice: >-
+          A warm American woman in her forties, a documentary narrator: low, smooth, friendly,
+          with quiet wonder.
+        text: "Blow into a clarinet and you get a note. But where does the wobble come from?"

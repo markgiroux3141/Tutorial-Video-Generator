@@ -2,7 +2,8 @@
 
 Kokoro's English pipeline returns, per chunk, the tokens with start / end times derived from the
 model's predicted phoneme durations; we offset them by the chunks before to get word timings for
-the whole passage.
+the whole passage. The same durations, one per phoneme, give the phonemes' own times (for the
+character's lip sync).
 
 The vocoder draws noise (its sine source), so every synth seeds torch first: the same (text,
 voice, speed, seed, device) gives the same samples.
@@ -75,6 +76,7 @@ class KokoroTTS:
         torch.manual_seed(self.seed)
         chunks: list[np.ndarray] = []
         words: list[Word] = []
+        phones: list[tuple[str, float, float]] = []
         offset_s = 0.0
         # One chunk per paragraph; Kokoro splits long paragraphs itself (~510 phonemes a chunk).
         for result in pipeline(text, voice=voice, speed=speed, split_pattern=r"\n\s*\n"):
@@ -91,10 +93,40 @@ class KokoroTTS:
                     start_s = round(offset_s + float(tok.start_ts), 4)
                     end_s = round(offset_s + float(tok.end_ts), 4)
                 words.append(Word(tok.text, start_s, end_s, tok.whitespace or ""))
+            if result.pred_dur is not None:
+                phones += _phones(result.tokens or [], result.pred_dur.tolist(), offset_s)
             chunks.append(audio)
             offset_s += len(audio) / SR
         audio = np.concatenate(chunks) if chunks else np.zeros(0, np.float32)
-        return Speech(audio=audio, sr=SR, words=words)
+        return Speech(audio=audio, sr=SR, words=words, phones=phones)
+
+
+FRAMES_PER_S = 40  # Kokoro's durations count frames of 600 samples at 24 kHz
+
+
+def _phones(tokens, pred_dur: list[int], offset_s: float) -> list[tuple[str, float, float]]:
+    """Each phoneme's time, from the model's per-phoneme durations. The walk over `pred_dur`
+    mirrors `KPipeline.join_timestamps` (kokoro 0.9.4), which sets the tokens' own times: one
+    entry per phoneme character, one per space between tokens, <bos> first."""
+    from ..character.lipsync import split
+
+    out: list[tuple[str, float, float]] = []
+    i, n = 1, len(pred_dur)
+    for tok in tokens:
+        if i >= n - 1:
+            break
+        if not tok.phonemes:
+            if tok.whitespace:
+                i += 2
+            continue
+        j = i + len(tok.phonemes)
+        if j >= n:
+            break
+        if tok.start_ts is not None:
+            durations = [d / FRAMES_PER_S for d in pred_dur[i:j]]
+            out += split(tok.phonemes, offset_s + float(tok.start_ts), durations)
+        i = j + (1 if tok.whitespace else 0)
+    return out
 
 
 # Kokoro v1.0 English voices and overall grades, as the model author rates them:

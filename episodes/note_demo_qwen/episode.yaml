@@ -1,0 +1,79 @@
+# The character's demo (episodes/note_demo) with voices that can be directed: Qwen3-TTS in
+# place of Kokoro. The script, the cues and the picture are note_demo's; each line gains how it
+# is said, and the pause before it. The directions and seeds are those of the audition's take
+# `preset_directed` (episodes/note_demo/audition.yaml), which the user heard and liked on
+# 2026-12-08, with the last line calmed (its first direction made the narrator laugh).
+#
+# Facts and their sources: as episodes/note_demo/episode.yaml.
+# The pauses: provisional: model knowledge (gaps between turns in conversation cluster near
+# 0.2 s: Stivers et al. 2009, Levinson & Torreira 2015; longer here, a lesson being slower than
+# chat and a guess needing time to dawn). To be set by ear.
+title: Where does the wobble come from?
+tts: qwen
+voice: Ryan             # a Qwen preset speaker. provisional: the voices are the user's call
+seed: 0
+size: [1920, 1080]
+fps: 30
+
+character:
+  name: Quaver          # provisional: the name is the user's call
+  voice: Aiden          # Qwen's other English preset; close to Ryan in pitch
+  home: [0.13, 0.835]
+  height: 0.30
+
+scenes:
+  - id: puzzle
+    chapter: The puzzle
+    visual: {kind: manim, scene: "ytgen.scenes.opening:Opening"}
+    pad_s: [0.9, 1.6]
+    note:
+      - {at: start, enter: true, pose: listening, look: tip}
+    script:
+      - narrator: >
+          Blow into a clarinet {look: wave} and you get a note. {look: breath} But your breath
+          is steady. {pose: curious, look: wave} Nothing in it wobbles a hundred and seventy-five
+          times a second. {pose: thinking} So where does the wobble come from?
+        say: >-
+          A warm, unhurried teacher setting up a puzzle. A clear pause after each sentence. The
+          last sentence is a real question, asked with curiosity, the pitch rising at the end.
+        seed: 0
+      - note: >
+          {pose: peer, with: {lean: -0.10, face_x: 0.4}, look: reed, point: reed, for: 1.3}
+          The reed? {pose: talking, look: viewer} It vibrates, right?
+        say: >-
+          A bright, eager learner making a guess. Both short questions rise in pitch at the
+          end; the second is a little less sure.
+        pause: 0.55
+        seed: 1
+      - narrator: >
+          {pose: listening} It does. But the reed's own resonance sits far {look: reed_label}
+          higher, {pose: surprised} around sixteen hundred hertz. {pose: confused, look: free}
+          Something else is setting {look: tube} the beat.
+        say: >-
+          Kind and encouraging on "It does", a short pause, then thoughtful. Slow down on the
+          number. End with a hint of mystery.
+        pause: 0.30
+        seed: 2
+      - note: >
+          {pose: curious, look: tube_far} The tube?
+        say: A slow, dawning guess, hesitant, the pitch rising clearly at the end.
+        pause: 0.70
+        seed: 3
+      - narrator: >
+          {pose: aha, hop: true, look: viewer} The tube. {pose: happy, look: tube} Let's watch
+          the two of them argue.
+        say: >-
+          Pleased and warm, quietly confirming the guess. A short pause, then inviting, with a
+          gentle smile in the voice. Understated and calm.
+        pause: 0.25
+        seed: 4
+    beats:
+      blow: "Blow into"
+      note: "get a note"
+      steady: "is steady"
+      where: "So where"
+      reed: "The reed"
+      higher: "far higher"
+      else: "Something else"
+      tube: "The tube"
+      argue: "argue"

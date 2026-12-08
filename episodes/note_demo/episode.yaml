@@ -1,0 +1,58 @@
+# The character's demo: the opening of the reed episode as a dialogue, in the friendly style.
+# The script is the storyboard of docs/handoffs/NOTE_CHARACTER_DESIGN.md.
+#
+# Facts and their sources:
+# - 175 times a second: written G3 on the B flat clarinet sounds F3, 174.6 Hz
+#   (probes/clarinet_note.py's f0_hz, the note of episodes/reed)
+# - the reed's own resonance, 1600 Hz: Tutti's clarinet reed (REED_F_HZ in
+#   tutti/woodwind/clarinet.py): design, chosen on Tutti's phrase bench, inside the lipped range
+#   of Gazengel et al. (cited by Karkar, Vergez & Cochelin 2012)
+#
+# Cues in braces move the note (src/ytgen/character/script.py); each lands on the word after it.
+title: Where does the wobble come from?
+voice: bm_george
+seed: 0
+size: [1920, 1080]
+fps: 30
+
+character:
+  name: Quaver          # provisional: the name is the user's call
+  voice: bf_emma        # provisional: so is the voice
+  home: [0.13, 0.835]   # under the mouthpiece, on top of the captions' band
+  height: 0.30
+
+scenes:
+  - id: puzzle
+    chapter: The puzzle
+    visual: {kind: manim, scene: "ytgen.scenes.opening:Opening"}
+    pad_s: [0.9, 1.6]
+    line_gap_s: 0.35
+    note:
+      - {at: start, enter: true, pose: listening, look: tip}
+    script:
+      - narrator: >
+          Blow into a clarinet {look: wave} and you get a note. {look: breath} But your breath
+          is steady. {pose: curious, look: wave} Nothing in it wobbles a hundred and seventy-five
+          times a second. {pose: thinking} So where does the wobble come from?
+      - note: >
+          {pose: peer, with: {lean: -0.10, face_x: 0.4}, look: reed, point: reed, for: 1.3}
+          The reed? {pose: talking, look: viewer} It vibrates, right?
+      - narrator: >
+          {pose: listening} It does. But the reed's own resonance sits far {look: reed_label}
+          higher, {pose: surprised} around sixteen hundred hertz. {pose: confused, look: free}
+          Something else is setting {look: tube} the beat.
+      - note: >
+          {pose: curious, look: tube_far} The tube?
+      - narrator: >
+          {pose: aha, hop: true, look: viewer} The tube. {pose: happy, look: tube} Let's watch
+          the two of them argue.
+    beats:
+      blow: "Blow into"
+      note: "get a note"
+      steady: "is steady"
+      where: "So where"
+      reed: "The reed"
+      higher: "far higher"
+      else: "Something else"
+      tube: "The tube"
+      argue: "argue"

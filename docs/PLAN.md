@@ -42,20 +42,52 @@ change in Tutti, the user's call (and `air.py` is cache-keyed: editing it re-fit
   real-speed waveform. Next: scrolling spectrogram, sim-vs-real A/B split, slow motion with the
   audio octaves down. GPU (moderngl) only where matplotlib is too slow, CPU path as reference.
 - **C, the character** (the user, 2026-12-08: friendlier, 3Blue1Brown-like; a musical note that
-  learns along with the viewer). The design is out to another model:
-  [handoffs/NOTE_CHARACTER_DESIGN.md](handoffs/NOTE_CHARACTER_DESIGN.md). Then: C1 the rig in Manim
-  (poses as parameters, look-at, blinks, lip sync from Kokoro's phoneme timings), C2 the script
-  format (dialogue with inline cues `{look: reed.tip}{pose: confused}`, a second voice, speech
-  bubbles), C3 the character as a transparent overlay over any scene, with scenes exporting named
-  anchors to look at or point to, C4 the reed episode rewritten in the friendly style.
-- **Captions:** the user found them over the diagrams. Don't embed a default subtitle track in the
-  MP4 (YouTube gets the .srt as a separate upload, viewer-toggled), and keep a safe zone: the
-  bottom ~15% of every scene holds nothing essential.
+  learns along with the viewer). Brief: [handoffs/NOTE_CHARACTER_DESIGN.md](handoffs/NOTE_CHARACTER_DESIGN.md).
+  Designed and built here the same day, not by another model: [CHARACTER.md](CHARACTER.md).
+  - C1, the rig: done (`character/`). Poses as numbers on one rig, look-at, blinks, the hop, lip
+    sync from Kokoro's phoneme durations, the stem and flag on springs. Drawn with Cairo, not as
+    a Manim object, so that C3 works over every kind of scene.
+  - C2, the script format: done but for speech bubbles. `script:` dialogues, the note's own
+    voice, cues inline in the text or in a `note:` list.
+  - C3, the overlay: done. Laid over each scene's finished clip; scenes name anchors (fixed
+    places; anchors that move with an animation are not built).
+  - C4, the reed episode in the friendly style: open. `episodes/note_demo` is its opening
+    (the brief's storyboard, 30 s).
+  - **Awaiting the user:** the look and the motion by eye (`ytgen note sheets`, `note reel`, the
+    demo), the name (Quaver, provisional), the voice (`bf_emma`, provisional).
+- **Captions:** the user found them over the diagrams. Done 2026-12-08: the MP4 carries no
+  subtitle track, the .srt sits beside it (embedded, it also cut every episode at its last
+  caption, losing the closing pause). Still to keep: the safe zone, the bottom ~15% of every
+  scene holds nothing essential (the character stands on top of it).
 - **Y4, scripts.** Claude drafts `episode.yaml` from Tutti's docs and reports; each scene has
   `sources:`; the description and on-screen citations are generated from them. The user edits
   the script before anything renders.
 - **Y5, review and publish.** `--preview` (960x540, fast preset) for review; thumbnail; upload
   through the YouTube Data API as private (needs an OAuth client the user creates).
+- **Y6a, a voice that can be directed** (the user, 2026-12-08: the dialogue sounds awkward,
+  questions without a rise, answers without a natural pause). Measured: every question of the
+  demo falls in pitch in Kokoro (all three voices tried), its sentences follow each other in
+  0.04-0.11 s, and each turn waits the same ~1.1 s. Kokoro has no control for any of it.
+  - Set up 2026-12-08: Qwen3-TTS (the user's pick; Apache-2.0, local) in `engines/qwen/`, and
+    `ytgen audition episodes/note_demo`: the demo's five lines as Kokoro today, Kokoro with
+    scripted pauses, Qwen's preset speakers with and without directions (and a re-roll), voices
+    described in words, and those voices cloned. The page: `build/audition/note_demo/index.html`.
+  - Heard 2026-12-08 (the user): "very very good, way better than our other tts". The preset
+    speakers stay one voice across lines and seeds; a described voice is a new one each time;
+    a strong direction made the narrator laugh (too much).
+  - Built the same day, so the demo could be rendered with it: `tts: qwen` as a narration
+    backend. Words' times by forced alignment with the known text (wav2vec 2.0,
+    `engines/qwen/align.py`), the lip sync's phonemes from Kokoro's text-to-phoneme step spread
+    evenly over each word, `say:` / `seed:` / `pause:` beside each line of a script.
+    `episodes/note_demo_qwen` is the demo in Ryan's and Aiden's voices.
+  - **Decided 2026-12-08 (the user, after the demo in its voices): Qwen is the way to go.** New
+    episodes are written for it. Next: choose the voices (then make Qwen the default and
+    retire `episodes/note_demo`, kept until then as the audition's Kokoro reference), and the
+    reed episode in the friendly style with it (C4).
+  - Open: the voices' identity (Ryan and Aiden are both men and close in pitch; a described
+    voice, cloned, would be the note's own, but the clone model takes no direction), pauses
+    inside a line, phoneme times finer than a word, the reed episode's long narration through
+    Qwen (about 3x real time on the GPU).
 - **Y6, voice.** A pronunciation lexicon (misaki takes inline phonemes: `[Helmholtz](/.../)`),
   GPU synthesis, caption line-break balancing (prefer commas; don't strand "and the").
   Optional: a cloned narrator. Check licences first (provisional: model knowledge, unverified:
